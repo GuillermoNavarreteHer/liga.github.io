@@ -1,0 +1,959 @@
+
+<!-- ================= ADMIN.HTML ================= -->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Liga de Fútbol</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --azul-rey: #1a3aff;
+    --azul-marino: #060d2e;
+    --azul-medio: #0a1a5c;
+    --azul-claro: #1e3a8a;
+    --verde-fluor: #00ff88;
+    --verde-fluor2: #00cc6a;
+    --verde-dark: #00994f;
+    --blanco: #e8f0ff;
+    --gris: #8899bb;
+    --fondo: #02071a;
+    --fondo2: #060d2e;
+    --fondo3: #0a1540;
+    --borde: rgba(0,255,136,0.25);
+    --borde2: rgba(26,58,255,0.4);
+    --sombra-verde: 0 0 20px rgba(0,255,136,0.15);
+    --sombra-azul: 0 0 20px rgba(26,58,255,0.2);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    background: var(--fondo);
+    color: var(--blanco);
+    font-family: 'Rajdhani', sans-serif;
+    min-height: 100vh;
+    background-image:
+      radial-gradient(ellipse at 20% 0%, rgba(26,58,255,0.12) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 100%, rgba(0,255,136,0.08) 0%, transparent 60%),
+      linear-gradient(180deg, #02071a 0%, #04091f 100%);
+  }
+
+  /* HEADER */
+  .header {
+    text-align:center;
+    padding: 2.5rem 1rem 1.5rem;
+    position: relative;
+    border-bottom: 1px solid var(--borde);
+    background: linear-gradient(180deg, rgba(26,58,255,0.08) 0%, transparent 100%);
+  }
+  .header::before {
+    content:'';
+    position:absolute; top:0; left:50%; transform:translateX(-50%);
+    width:200px; height:2px;
+    background: linear-gradient(90deg, transparent, var(--verde-fluor), transparent);
+  }
+  .header-logo {
+    font-family:'Orbitron',monospace;
+    font-size:2.2rem; font-weight:900;
+    background: linear-gradient(135deg, var(--azul-rey), var(--verde-fluor));
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+    letter-spacing:4px; text-transform:uppercase;
+  }
+  .header-sub {
+    font-size:0.85rem; color:var(--gris); letter-spacing:6px;
+    text-transform:uppercase; margin-top:4px;
+  }
+
+  /* TABS */
+  .tabs {
+    display:flex; justify-content:center; gap:0; padding: 1.2rem 1rem 0;
+    border-bottom: 1px solid var(--borde);
+    background: var(--fondo2);
+    position: sticky; top:0; z-index:100;
+  }
+  .tab-btn {
+    font-family:'Orbitron',monospace; font-size:0.7rem; font-weight:700;
+    letter-spacing:2px; text-transform:uppercase;
+    background:none; border:none; color:var(--gris);
+    padding: 0.8rem 1.5rem; cursor:pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s; position:relative;
+  }
+  .tab-btn:hover { color:var(--verde-fluor); }
+  .tab-btn.active {
+    color:var(--verde-fluor);
+    border-bottom: 2px solid var(--verde-fluor);
+  }
+
+  /* MAIN */
+  .main { max-width:1100px; margin:0 auto; padding:2rem 1rem; }
+
+  /* SECTION */
+  .section { display:none; }
+  .section.active { display:block; }
+
+  /* PANEL */
+  .panel {
+    background: var(--fondo3);
+    border: 1px solid var(--borde);
+    border-radius:8px; padding:1.5rem;
+    margin-bottom:1.5rem;
+    position:relative; overflow:hidden;
+  }
+  .panel::before {
+    content:''; position:absolute; top:0; left:0;
+    width:3px; height:100%;
+    background: linear-gradient(180deg, var(--verde-fluor), var(--azul-rey));
+  }
+  .panel-title {
+    font-family:'Orbitron',monospace; font-size:0.75rem;
+    letter-spacing:3px; color:var(--verde-fluor);
+    text-transform:uppercase; margin-bottom:1.2rem;
+    display:flex; align-items:center; gap:8px;
+  }
+  .panel-title::after {
+    content:''; flex:1; height:1px;
+    background: linear-gradient(90deg, var(--borde), transparent);
+  }
+
+  /* TEAM INPUTS GRID */
+  .teams-grid {
+    display:grid; grid-template-columns: repeat(auto-fill, minmax(200px,1fr));
+    gap:12px;
+  }
+  .team-input-wrap { position:relative; }
+  .team-num {
+    position:absolute; left:10px; top:50%; transform:translateY(-50%);
+    font-family:'Orbitron',monospace; font-size:0.65rem;
+    color:var(--verde-fluor); font-weight:700;
+  }
+  input[type="text"] {
+    width:100%; background:var(--fondo2);
+    border:1px solid var(--borde2); border-radius:4px;
+    color:var(--blanco); font-family:'Rajdhani',sans-serif;
+    font-size:0.95rem; padding:0.6rem 0.6rem 0.6rem 2rem;
+    outline:none; transition:border-color 0.2s;
+  }
+  input[type="text"]:focus { border-color:var(--verde-fluor); }
+  input[type="text"]::placeholder { color:rgba(136,153,187,0.5); }
+
+  /* BUTTONS */
+  .btn-group { display:flex; gap:12px; flex-wrap:wrap; margin-top:1rem; }
+  .btn {
+    font-family:'Orbitron',monospace; font-size:0.65rem; font-weight:700;
+    letter-spacing:2px; text-transform:uppercase; cursor:pointer;
+    padding:0.75rem 1.5rem; border-radius:4px; border:none;
+    transition:all 0.2s; position:relative; overflow:hidden;
+  }
+  .btn::after {
+    content:''; position:absolute; inset:0;
+    background:rgba(255,255,255,0.05);
+    opacity:0; transition:opacity 0.2s;
+  }
+  .btn:hover::after { opacity:1; }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--azul-rey), #0a2acc);
+    color:#fff; border:1px solid rgba(26,58,255,0.5);
+    box-shadow: 0 4px 15px rgba(26,58,255,0.3);
+  }
+  .btn-success {
+    background: linear-gradient(135deg, var(--verde-dark), var(--verde-fluor2));
+    color:#001a0d; border:1px solid var(--verde-fluor2);
+    box-shadow: 0 4px 15px rgba(0,255,136,0.2);
+  }
+  .btn-warning {
+    background: linear-gradient(135deg, #ff6600, #ff9900);
+    color:#fff; border:1px solid rgba(255,150,0,0.5);
+    box-shadow: 0 4px 15px rgba(255,120,0,0.2);
+  }
+  .btn:active { transform:scale(0.97); }
+  .btn:disabled { opacity:0.4; cursor:not-allowed; }
+
+  /* TABLA CLASIFICACION */
+  .tabla-wrap { overflow-x:auto; }
+  table.clasificacion {
+    width:100%; border-collapse:collapse; font-size:0.9rem;
+  }
+  .clasificacion thead tr {
+    background: rgba(26,58,255,0.2);
+    border-bottom: 1px solid var(--borde);
+  }
+  .clasificacion th {
+    font-family:'Orbitron',monospace; font-size:0.6rem;
+    letter-spacing:2px; color:var(--verde-fluor);
+    padding:0.8rem 0.6rem; text-align:center;
+    text-transform:uppercase; white-space:nowrap;
+  }
+  .clasificacion th:first-child, .clasificacion th:nth-child(2) { text-align:left; }
+  .clasificacion td {
+    padding:0.7rem 0.6rem; text-align:center;
+    border-bottom:1px solid rgba(26,58,255,0.15);
+    transition:background 0.15s;
+  }
+  .clasificacion td:first-child { text-align:left; font-weight:700; }
+  .clasificacion td:nth-child(2) { text-align:left; }
+  .clasificacion tbody tr:hover { background:rgba(26,58,255,0.1); }
+
+  .pos-badge {
+    display:inline-flex; align-items:center; justify-content:center;
+    width:22px; height:22px; border-radius:3px;
+    font-family:'Orbitron',monospace; font-size:0.65rem; font-weight:700;
+  }
+  .pos-1 { background:rgba(255,215,0,0.2); color:#ffd700; border:1px solid rgba(255,215,0,0.4); }
+  .pos-2 { background:rgba(192,192,192,0.2); color:#c0c0c0; border:1px solid rgba(192,192,192,0.4); }
+  .pos-3 { background:rgba(205,127,50,0.2); color:#cd7f32; border:1px solid rgba(205,127,50,0.4); }
+  .pos-mid { background:rgba(26,58,255,0.15); color:var(--gris); border:1px solid var(--borde2); }
+  .pos-down { background:rgba(220,20,60,0.15); color:#ff4466; border:1px solid rgba(220,20,60,0.3); }
+
+  .pts { font-family:'Orbitron',monospace; font-weight:700; color:var(--verde-fluor); font-size:1rem; }
+  .team-name-cell { font-weight:600; font-size:0.95rem; color:var(--blanco); }
+  .team-color-dot {
+    display:inline-block; width:8px; height:8px;
+    border-radius:50%; margin-right:8px;
+  }
+  .forma-badge {
+    display:inline-block; width:16px; height:16px; border-radius:2px;
+    font-size:0.6rem; font-weight:700; line-height:16px;
+    text-align:center; margin:0 1px;
+  }
+  .forma-v { background:rgba(0,200,80,0.3); color:#00cc50; }
+  .forma-e { background:rgba(255,180,0,0.3); color:#ffb400; }
+  .forma-d { background:rgba(220,30,30,0.3); color:#dd2020; }
+
+  /* CALENDARIO */
+  .jornada-block {
+    background:var(--fondo3); border:1px solid var(--borde);
+    border-radius:6px; margin-bottom:1rem; overflow:hidden;
+  }
+  .jornada-header {
+    background:rgba(26,58,255,0.15);
+    padding:0.6rem 1rem; display:flex;
+    align-items:center; justify-content:space-between;
+    cursor:pointer; user-select:none;
+  }
+  .jornada-header:hover { background:rgba(26,58,255,0.25); }
+  .jornada-titulo {
+    font-family:'Orbitron',monospace; font-size:0.65rem;
+    letter-spacing:2px; color:var(--verde-fluor);
+    text-transform:uppercase;
+  }
+  .jornada-status {
+    font-size:0.7rem; color:var(--gris);
+  }
+  .jornada-body { padding:0; }
+
+  /* PARTIDO */
+  .partido-row {
+    display:flex; align-items:center;
+    padding:0.6rem 1rem; gap:8px;
+    border-bottom:1px solid rgba(26,58,255,0.1);
+    transition:background 0.15s;
+  }
+  .partido-row:last-child { border-bottom:none; }
+  .partido-row:hover { background:rgba(26,58,255,0.05); }
+  .partido-team {
+    flex:1; font-size:0.9rem; font-weight:600;
+    display:flex; align-items:center; gap:6px;
+  }
+  .partido-team.home { justify-content:flex-end; text-align:right; }
+  .partido-team.away { justify-content:flex-start; text-align:left; }
+  .partido-vs {
+    font-family:'Orbitron',monospace; font-size:0.6rem;
+    color:var(--gris); letter-spacing:1px; white-space:nowrap;
+  }
+  .score-inputs {
+    display:flex; align-items:center; gap:4px;
+  }
+  .score-input {
+    width:36px; height:32px; background:var(--fondo2);
+    border:1px solid var(--borde2); border-radius:3px;
+    color:var(--verde-fluor); font-family:'Orbitron',monospace;
+    font-size:0.9rem; font-weight:700; text-align:center;
+    outline:none; transition:border-color 0.2s;
+  }
+  .score-input:focus { border-color:var(--verde-fluor); }
+  .score-sep {
+    font-family:'Orbitron',monospace; color:var(--gris); font-size:0.8rem;
+  }
+  .played-badge {
+    font-size:0.65rem; color:var(--verde-fluor2);
+    font-family:'Orbitron',monospace; letter-spacing:1px;
+    background:rgba(0,255,136,0.1); padding:2px 6px;
+    border-radius:2px; border:1px solid rgba(0,255,136,0.2);
+    white-space:nowrap;
+  }
+
+  /* ESTADO */
+  .estado-info {
+    font-size:0.8rem; color:var(--verde-fluor);
+    background:rgba(0,255,136,0.08); border:1px solid var(--borde);
+    border-radius:4px; padding:0.8rem 1rem; margin-bottom:1rem;
+  }
+  .estado-err {
+    font-size:0.8rem; color:#ff4466;
+    background:rgba(220,20,60,0.08); border:1px solid rgba(220,20,60,0.3);
+    border-radius:4px; padding:0.8rem 1rem; margin-bottom:1rem;
+  }
+
+  /* COLORES EQUIPOS */
+  .colors = [
+    '#ff4444','#4488ff','#ffaa00','#44ff88','#ff44aa',
+    '#aa44ff','#44ffff','#ff8844','#88ff44','#ff4488'
+  ];
+
+  /* ESTADISTICAS */
+  .stats-grid {
+    display:grid; grid-template-columns: repeat(auto-fill, minmax(160px,1fr));
+    gap:12px; margin-bottom:1.5rem;
+  }
+  .stat-card {
+    background:var(--fondo3); border:1px solid var(--borde2);
+    border-radius:6px; padding:1rem; text-align:center;
+  }
+  .stat-val {
+    font-family:'Orbitron',monospace; font-size:1.6rem; font-weight:700;
+    color:var(--verde-fluor);
+  }
+  .stat-lbl {
+    font-size:0.7rem; letter-spacing:2px; color:var(--gris);
+    text-transform:uppercase; margin-top:4px;
+  }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width:6px; height:6px; }
+  ::-webkit-scrollbar-track { background:var(--fondo2); }
+  ::-webkit-scrollbar-thumb { background:var(--azul-rey); border-radius:3px; }
+  ::-webkit-scrollbar-thumb:hover { background:var(--verde-fluor); }
+
+  /* JORNADAS NAVEGACION */
+  .jornadas-nav {
+    display:flex; gap:4px; flex-wrap:wrap; margin-bottom:1rem;
+  }
+  .jornada-nav-btn {
+    font-family:'Orbitron',monospace; font-size:0.55rem;
+    padding:4px 8px; border:1px solid var(--borde2);
+    background:var(--fondo3); color:var(--gris);
+    border-radius:3px; cursor:pointer; transition:all 0.15s;
+  }
+  .jornada-nav-btn:hover { border-color:var(--verde-fluor); color:var(--verde-fluor); }
+  .jornada-nav-btn.completada { border-color:rgba(0,255,136,0.3); color:var(--verde-fluor2); }
+  .jornada-nav-btn.activa { background:var(--azul-rey); color:#fff; border-color:var(--azul-rey); }
+
+  /* EMPTY STATE */
+  .empty-state {
+    text-align:center; padding:3rem; color:var(--gris);
+  }
+  .empty-icon { font-size:3rem; margin-bottom:1rem; opacity:0.4; }
+  .empty-text { font-size:0.9rem; letter-spacing:1px; }
+
+  /* TOP SCORER */
+  .goleador-row {
+    display:flex; align-items:center;
+    padding:0.5rem 0; border-bottom:1px solid rgba(26,58,255,0.15);
+    gap:12px;
+  }
+  .goleador-pos {
+    font-family:'Orbitron',monospace; font-size:0.7rem;
+    color:var(--gris); min-width:20px;
+  }
+
+  @media(max-width:600px) {
+    .header-logo { font-size:1.4rem; letter-spacing:2px; }
+    .tab-btn { padding:0.6rem 0.8rem; font-size:0.6rem; }
+    .partido-team { font-size:0.8rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-logo">⚽ Liga Manager</div>
+  <div class="header-sub">Sistema Profesional de Liga de Fútbol</div>
+</div>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="showTab('equipos')">Equipos</button>
+  <button class="tab-btn" onclick="showTab('tabla')">Tabla</button>
+  <button class="tab-btn" onclick="showTab('calendario')">Calendario</button>
+  <button class="tab-btn" onclick="showTab('estadisticas')">Stats</button>
+</div>
+
+<div class="main">
+
+  <!-- ===== EQUIPOS ===== -->
+  <div class="section active" id="sec-equipos">
+    <div class="panel">
+      <div class="panel-title">Registrar Equipos</div>
+      <div class="teams-grid" id="teams-grid"></div>
+    </div>
+    <div id="msg-equipos"></div>
+    <div class="btn-group">
+      <button class="btn btn-primary" onclick="crearCalendario()">⚡ Crear Calendario</button>
+      <button class="btn btn-warning" onclick="resetearLiga()">↺ Nueva Liga</button>
+    </div>
+  </div>
+
+  <!-- ===== TABLA ===== -->
+  <div class="section" id="sec-tabla">
+    <div id="msg-tabla"></div>
+    <div class="panel">
+      <div class="panel-title">Clasificación</div>
+      <div class="tabla-wrap" id="tabla-container">
+        <div class="empty-state">
+          <div class="empty-icon">🏆</div>
+          <div class="empty-text">Crea el calendario para ver la tabla</div>
+        </div>
+      </div>
+    </div>
+    <div class="btn-group">
+      <button class="btn btn-warning" onclick="actualizarTabla()">↺ Actualizar Tabla</button>
+      <button class="btn btn-success" onclick="guardarLiga()">💾 Guardar Liga</button>
+    </div>
+  </div>
+
+  <!-- ===== CALENDARIO ===== -->
+  <div class="section" id="sec-calendario">
+    <div id="msg-calendario"></div>
+    <div id="jornadas-nav-wrap"></div>
+    <div id="calendario-container">
+      <div class="empty-state">
+        <div class="empty-icon">📅</div>
+        <div class="empty-text">Crea el calendario desde la sección Equipos</div>
+      </div>
+    </div>
+    <div class="btn-group">
+      <button class="btn btn-warning" onclick="actualizarTabla()">↺ Actualizar Tabla</button>
+      <button class="btn btn-success" onclick="guardarLiga()">💾 Guardar Liga</button>
+    </div>
+  </div>
+
+  <!-- ===== ESTADISTICAS ===== -->
+  <div class="section" id="sec-estadisticas">
+    <div id="estadisticas-container">
+      <div class="empty-state">
+        <div class="empty-icon">📊</div>
+        <div class="empty-text">Las estadísticas aparecerán cuando haya partidos jugados</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const COLORES_EQUIPOS = [
+  '#ff4444','#4488ff','#ffaa00','#44ff88','#ff44aa',
+  '#aa44ff','#44ffff','#ff8844','#88ff44','#ff4488',
+  '#ff6600','#0088cc','#cc00aa','#00bb44','#bb8800'
+];
+
+const NUM_ENTRADAS = 10;
+const JORNADAS_TOTAL = 40;
+
+let liga = {
+  equipos: [],
+  calendario: [],   // [{jornada, partidos:[{local,visitante,gL,gV,jugado}]}]
+  creada: false
+};
+
+// ---- Init ----
+function init() {
+  const guardada = localStorage.getItem('liga_futbol_data');
+  if (guardada) {
+    try {
+      liga = JSON.parse(guardada);
+      showMsg('msg-equipos','✓ Liga cargada desde guardado automático','info');
+    } catch(e) { liga = { equipos:[], calendario:[], creada:false }; }
+  }
+  renderEquiposInputs();
+  if (liga.creada) {
+    renderTabla();
+    renderCalendario();
+    renderEstadisticas();
+  }
+}
+
+function renderEquiposInputs() {
+  const g = document.getElementById('teams-grid');
+  g.innerHTML = '';
+  for (let i = 0; i < NUM_ENTRADAS; i++) {
+    const val = liga.equipos[i] ? liga.equipos[i].nombre : '';
+    g.innerHTML += `
+      <div class="team-input-wrap">
+        <span class="team-num">${String(i+1).padStart(2,'0')}</span>
+        <input type="text" id="equipo-${i}" placeholder="Equipo ${i+1}" value="${val}" />
+      </div>`;
+  }
+}
+
+// ---- Equipos ----
+function obtenerEquiposDeInputs() {
+  const equipos = [];
+  for (let i = 0; i < NUM_ENTRADAS; i++) {
+    const val = document.getElementById(`equipo-${i}`).value.trim();
+    if (val) equipos.push(val);
+  }
+  return equipos;
+}
+
+// ---- Crear Calendario ----
+function crearCalendario() {
+  const nombres = obtenerEquiposDeInputs();
+  if (nombres.length < 2) {
+    showMsg('msg-equipos','⚠ Ingresa al menos 2 equipos','err'); return;
+  }
+
+  // Verificar si ya hay partidos jugados
+  if (liga.creada && liga.calendario.length > 0) {
+    const hayJugados = liga.calendario.some(j => j.partidos.some(p => p.jugado));
+    if (hayJugados) {
+      if (!confirm('Ya hay partidos jugados. ¿Crear nuevo calendario? Se perderán los resultados.')) return;
+    }
+  }
+
+  // Construir equipos
+  liga.equipos = nombres.map((n, i) => ({
+    id: i, nombre: n, color: COLORES_EQUIPOS[i % COLORES_EQUIPOS.length]
+  }));
+
+  // Generar calendario equitativo de 40 jornadas
+  liga.calendario = generarCalendario40(liga.equipos);
+  liga.creada = true;
+
+  guardarAuto();
+  showMsg('msg-equipos', `✓ Calendario creado: ${liga.equipos.length} equipos · ${JORNADAS_TOTAL} jornadas · ${liga.calendario.reduce((a,j)=>a+j.partidos.length,0)} partidos totales`, 'info');
+  renderTabla();
+  renderCalendario();
+  renderEstadisticas();
+}
+
+function generarCalendario40(equipos) {
+  const n = equipos.length;
+  // Calcular cuántas veces se deben enfrentar para llegar cerca de 40 jornadas por equipo
+  // En una liguilla de n equipos: partidos por vuelta = n*(n-1)/2, jornadas por vuelta = n-1 (si n par) o n (si n impar)
+  // Necesitamos ~40 jornadas por equipo
+
+  // Partidos por equipo por vuelta = n-1
+  // Vueltas necesarias ≈ 40 / (n-1)  --> redondeado a par para equidad local/visitante
+  let vueltasPorEquipo = Math.round(JORNADAS_TOTAL / (n - 1));
+  if (vueltasPorEquipo < 2) vueltasPorEquipo = 2;
+  if (vueltasPorEquipo % 2 !== 0) vueltasPorEquipo++; // siempre par para equidad
+
+  // Número de ciclos completos (cada ciclo = una vuelta de todos vs todos)
+  const ciclos = vueltasPorEquipo;
+
+  // Generar todos los enfrentamientos para los ciclos necesarios
+  // En ciclos pares: mitad local, mitad visitante
+  let todosPartidos = []; // [{local, visitante}]
+
+  for (let c = 0; c < ciclos; c++) {
+    const vuelta = generarVuelta(equipos);
+    if (c % 2 === 0) {
+      todosPartidos = todosPartidos.concat(vuelta.map(p => ({local:p[0], visitante:p[1]})));
+    } else {
+      todosPartidos = todosPartidos.concat(vuelta.map(p => ({local:p[1], visitante:p[0]})));
+    }
+  }
+
+  // Distribuir en jornadas de forma que cada equipo juegue máximo 1 partido por jornada
+  return distribuirEnJornadas(todosPartidos, n);
+}
+
+function generarVuelta(equipos) {
+  // Round-robin algorithm
+  const n = equipos.length;
+  const lista = equipos.map(e => e.id);
+  let pares = [];
+
+  const rr = n % 2 === 0 ? [...lista] : [...lista, -1]; // -1 = bye
+  const m = rr.length;
+
+  for (let r = 0; r < m - 1; r++) {
+    const round = [];
+    for (let i = 0; i < m / 2; i++) {
+      const a = rr[i], b = rr[m - 1 - i];
+      if (a !== -1 && b !== -1) round.push([a, b]);
+    }
+    pares = pares.concat(round);
+    // rotar
+    const last = rr.pop();
+    rr.splice(1, 0, last);
+  }
+  return pares;
+}
+
+function distribuirEnJornadas(partidos, n) {
+  // Greedy scheduling: assign matches to rounds where no team appears twice
+  const jornadas = [];
+  const pendientes = [...partidos];
+
+  while (pendientes.length > 0) {
+    const jornada = [];
+    const usados = new Set();
+    const restantes = [];
+
+    for (const p of pendientes) {
+      if (!usados.has(p.local) && !usados.has(p.visitante)) {
+        jornada.push(p);
+        usados.add(p.local);
+        usados.add(p.visitante);
+      } else {
+        restantes.push(p);
+      }
+    }
+
+    jornadas.push({
+      jornada: jornadas.length + 1,
+      partidos: jornada.map(p => ({
+        local: p.local, visitante: p.visitante,
+        gL: '', gV: '', jugado: false
+      }))
+    });
+
+    pendientes.length = 0;
+    pendientes.push(...restantes);
+  }
+
+  // Recortar o completar a JORNADAS_TOTAL
+  while (jornadas.length < JORNADAS_TOTAL) {
+    jornadas.push({ jornada: jornadas.length + 1, partidos: [] });
+  }
+
+  return jornadas.slice(0, JORNADAS_TOTAL);
+}
+
+// ---- Tabla ----
+function calcularTabla() {
+  const tabla = {};
+  liga.equipos.forEach(e => {
+    tabla[e.id] = {
+      id: e.id, nombre: e.nombre, color: e.color,
+      pj:0, pg:0, pe:0, pp:0, gf:0, gc:0, pts:0, forma:[]
+    };
+  });
+
+  liga.calendario.forEach(j => {
+    j.partidos.forEach(p => {
+      if (!p.jugado) return;
+      const gL = parseInt(p.gL), gV = parseInt(p.gV);
+      if (isNaN(gL) || isNaN(gV)) return;
+
+      const local = tabla[p.local], visit = tabla[p.visitante];
+      if (!local || !visit) return;
+
+      local.pj++; visit.pj++;
+      local.gf += gL; local.gc += gV;
+      visit.gf += gV; visit.gc += gL;
+
+      if (gL > gV) {
+        local.pg++; local.pts += 3;
+        visit.pp++;
+        local.forma.push('V'); visit.forma.push('D');
+      } else if (gL < gV) {
+        visit.pg++; visit.pts += 3;
+        local.pp++;
+        local.forma.push('D'); visit.forma.push('V');
+      } else {
+        local.pe++; local.pts++;
+        visit.pe++; visit.pts++;
+        local.forma.push('E'); visit.forma.push('E');
+      }
+    });
+  });
+
+  return Object.values(tabla).sort((a, b) => {
+    if (b.pts !== a.pts) return b.pts - a.pts;
+    const gdB = b.gf - b.gc, gdA = a.gf - a.gc;
+    if (gdB !== gdA) return gdB - gdA;
+    return b.gf - a.gf;
+  });
+}
+
+function renderTabla() {
+  if (!liga.creada) return;
+  const rows = calcularTabla();
+  const n = rows.length;
+
+  let html = `<table class="clasificacion">
+    <thead><tr>
+      <th>#</th><th>Equipo</th><th>PJ</th><th>PG</th><th>PE</th><th>PP</th>
+      <th>GF</th><th>GC</th><th>DG</th><th>PTS</th><th>Forma</th>
+    </tr></thead><tbody>`;
+
+  rows.forEach((e, i) => {
+    const pos = i + 1;
+    let posClass = pos === 1 ? 'pos-1' : pos === 2 ? 'pos-2' : pos === 3 ? 'pos-3' :
+                   pos >= n - 2 ? 'pos-down' : 'pos-mid';
+    const dg = e.gf - e.gc;
+    const forma5 = e.forma.slice(-5);
+    const formaHTML = forma5.map(f => `<span class="forma-badge forma-${f.toLowerCase()}">${f}</span>`).join('');
+
+    html += `<tr>
+      <td><span class="pos-badge ${posClass}">${pos}</span></td>
+      <td class="team-name-cell">
+        <span class="team-color-dot" style="background:${e.color}"></span>${e.nombre}
+      </td>
+      <td>${e.pj}</td><td>${e.pg}</td><td>${e.pe}</td><td>${e.pp}</td>
+      <td>${e.gf}</td><td>${e.gc}</td>
+      <td style="color:${dg>0?'#00cc66':dg<0?'#ff4444':'var(--gris)'}">${dg>0?'+':''}${dg}</td>
+      <td class="pts">${e.pts}</td>
+      <td>${formaHTML}</td>
+    </tr>`;
+  });
+
+  html += '</tbody></table>';
+  document.getElementById('tabla-container').innerHTML = html;
+}
+
+function actualizarTabla() {
+  if (!liga.creada) { showMsg('msg-tabla','⚠ Primero crea el calendario','err'); return; }
+  // Leer todos los inputs del calendario
+  leerResultadosDeDOM();
+  renderTabla();
+  renderEstadisticas();
+  guardarAuto();
+  showMsg('msg-tabla','✓ Tabla actualizada correctamente','info');
+  showMsg('msg-calendario','✓ Tabla actualizada','info');
+}
+
+function leerResultadosDeDOM() {
+  liga.calendario.forEach((j, ji) => {
+    j.partidos.forEach((p, pi) => {
+      const elL = document.getElementById(`gL-${ji}-${pi}`);
+      const elV = document.getElementById(`gV-${ji}-${pi}`);
+      if (elL && elV) {
+        const gL = elL.value.trim(), gV = elV.value.trim();
+        p.gL = gL; p.gV = gV;
+        p.jugado = gL !== '' && gV !== '' && !isNaN(parseInt(gL)) && !isNaN(parseInt(gV));
+      }
+    });
+  });
+}
+
+// ---- Calendario Render ----
+function renderCalendario() {
+  if (!liga.creada) return;
+  renderJornadasNav();
+
+  const cont = document.getElementById('calendario-container');
+  let html = '';
+
+  liga.calendario.forEach((j, ji) => {
+    const completados = j.partidos.filter(p => p.jugado).length;
+    const total = j.partidos.length;
+    const pct = total > 0 ? Math.round(completados/total*100) : 0;
+
+    html += `<div class="jornada-block" id="jornada-${ji}">
+      <div class="jornada-header" onclick="toggleJornada(${ji})">
+        <span class="jornada-titulo">Jornada ${j.jornada}</span>
+        <span class="jornada-status">${total===0?'Sin partidos':completados+'/'+total+' jugados · '+pct+'%'}</span>
+      </div>
+      <div class="jornada-body" id="jbody-${ji}">`;
+
+    if (j.partidos.length === 0) {
+      html += `<div style="padding:0.8rem 1rem; color:var(--gris); font-size:0.8rem;">Jornada de descanso</div>`;
+    } else {
+      j.partidos.forEach((p, pi) => {
+        const eLocal = liga.equipos.find(e => e.id === p.local);
+        const eVisit = liga.equipos.find(e => e.id === p.visitante);
+        if (!eLocal || !eVisit) return;
+
+        const jugadoBadge = p.jugado ? `<span class="played-badge">${p.gL}–${p.gV}</span>` : '';
+
+        html += `<div class="partido-row">
+          <div class="partido-team home">
+            <span class="team-color-dot" style="background:${eLocal.color}"></span>
+            ${eLocal.nombre}
+          </div>
+          <div class="score-inputs">
+            <input class="score-input" type="number" min="0" max="99"
+              id="gL-${ji}-${pi}" value="${p.gL}"
+              onchange="autoGuardarPartido(${ji},${pi})" />
+            <span class="score-sep">–</span>
+            <input class="score-input" type="number" min="0" max="99"
+              id="gV-${ji}-${pi}" value="${p.gV}"
+              onchange="autoGuardarPartido(${ji},${pi})" />
+          </div>
+          <div class="partido-team away">
+            ${eVisit.nombre}
+            <span class="team-color-dot" style="background:${eVisit.color}"></span>
+          </div>
+        </div>`;
+      });
+    }
+
+    html += `</div></div>`;
+  });
+
+  cont.innerHTML = html;
+}
+
+function renderJornadasNav() {
+  const wrap = document.getElementById('jornadas-nav-wrap');
+  let html = '<div class="jornadas-nav">';
+  liga.calendario.forEach((j, ji) => {
+    const completados = j.partidos.filter(p => p.jugado).length;
+    const total = j.partidos.length;
+    const cls = completados === total && total > 0 ? 'completada' : '';
+    html += `<button class="jornada-nav-btn ${cls}" onclick="irAJornada(${ji})">J${j.jornada}</button>`;
+  });
+  html += '</div>';
+  wrap.innerHTML = html;
+}
+
+function toggleJornada(ji) {
+  const body = document.getElementById(`jbody-${ji}`);
+  body.style.display = body.style.display === 'none' ? '' : 'none';
+}
+
+function irAJornada(ji) {
+  const el = document.getElementById(`jornada-${ji}`);
+  if (el) el.scrollIntoView({ behavior:'smooth', block:'start' });
+  const body = document.getElementById(`jbody-${ji}`);
+  if (body) body.style.display = '';
+}
+
+function autoGuardarPartido(ji, pi) {
+  const elL = document.getElementById(`gL-${ji}-${pi}`);
+  const elV = document.getElementById(`gV-${ji}-${pi}`);
+  if (!elL || !elV) return;
+  const gL = elL.value.trim(), gV = elV.value.trim();
+  liga.calendario[ji].partidos[pi].gL = gL;
+  liga.calendario[ji].partidos[pi].gV = gV;
+  liga.calendario[ji].partidos[pi].jugado = gL !== '' && gV !== '' && !isNaN(parseInt(gL)) && !isNaN(parseInt(gV));
+  renderTabla();
+  renderJornadasNav();
+  renderEstadisticas();
+  guardarAuto();
+}
+
+// ---- Estadísticas ----
+function renderEstadisticas() {
+  if (!liga.creada) return;
+  const tabla = calcularTabla();
+  let totalPartidos = 0, totalGoles = 0, totalJugados = 0;
+
+  liga.calendario.forEach(j => {
+    j.partidos.forEach(p => {
+      totalPartidos++;
+      if (p.jugado) {
+        totalJugados++;
+        totalGoles += parseInt(p.gL||0) + parseInt(p.gV||0);
+      }
+    });
+  });
+
+  const lider = tabla[0];
+  const maxGoles = Math.max(...tabla.map(t => t.gf));
+  const mejorAtaque = tabla.find(t => t.gf === maxGoles);
+  const minGoles = Math.min(...tabla.filter(t=>t.pj>0).map(t => t.gc));
+  const mejorDefensa = tabla.find(t => t.gc === minGoles);
+
+  let html = `<div class="stats-grid">
+    <div class="stat-card"><div class="stat-val">${totalJugados}</div><div class="stat-lbl">Partidos Jugados</div></div>
+    <div class="stat-card"><div class="stat-val">${totalPartidos - totalJugados}</div><div class="stat-lbl">Pendientes</div></div>
+    <div class="stat-card"><div class="stat-val">${totalGoles}</div><div class="stat-lbl">Goles Totales</div></div>
+    <div class="stat-card"><div class="stat-val">${totalJugados>0?(totalGoles/totalJugados).toFixed(2):0}</div><div class="stat-lbl">Goles/Partido</div></div>
+    <div class="stat-card"><div class="stat-val">${liga.equipos.length}</div><div class="stat-lbl">Equipos</div></div>
+    <div class="stat-card"><div class="stat-val">${JORNADAS_TOTAL}</div><div class="stat-lbl">Jornadas</div></div>
+  </div>`;
+
+  // Tabla compacta de goleadores por equipo
+  html += `<div class="panel">
+    <div class="panel-title">Ranking Goles por Equipo</div>
+    <div class="tabla-wrap"><table class="clasificacion">
+      <thead><tr>
+        <th>#</th><th>Equipo</th><th>GF</th><th>GC</th><th>DG</th><th>PJ</th><th>G/P</th>
+      </tr></thead><tbody>`;
+
+  tabla.forEach((e, i) => {
+    const dg = e.gf - e.gc;
+    const gpp = e.pj > 0 ? (e.gf/e.pj).toFixed(2) : '0.00';
+    html += `<tr>
+      <td>${i+1}</td>
+      <td class="team-name-cell">
+        <span class="team-color-dot" style="background:${e.color}"></span>${e.nombre}
+      </td>
+      <td style="color:var(--verde-fluor);font-weight:700">${e.gf}</td>
+      <td>${e.gc}</td>
+      <td style="color:${dg>=0?'#00cc66':'#ff4444'}">${dg>0?'+':''}${dg}</td>
+      <td>${e.pj}</td>
+      <td>${gpp}</td>
+    </tr>`;
+  });
+
+  html += '</tbody></table></div></div>';
+
+  // Racha de victorias
+  html += `<div class="panel">
+    <div class="panel-title">Estado de la Liga</div>
+    <div class="stats-grid">`;
+
+  if (lider && lider.pj > 0) {
+    html += `<div class="stat-card">
+      <div class="stat-val" style="font-size:1rem;word-break:break-all">${lider.nombre}</div>
+      <div class="stat-lbl">Líder · ${lider.pts} pts</div>
+    </div>`;
+  }
+  if (mejorAtaque && mejorAtaque.pj > 0) {
+    html += `<div class="stat-card">
+      <div class="stat-val" style="font-size:1rem;word-break:break-all">${mejorAtaque.nombre}</div>
+      <div class="stat-lbl">Mejor Ataque · ${mejorAtaque.gf} goles</div>
+    </div>`;
+  }
+  if (mejorDefensa && mejorDefensa.pj > 0) {
+    html += `<div class="stat-card">
+      <div class="stat-val" style="font-size:1rem;word-break:break-all">${mejorDefensa.nombre}</div>
+      <div class="stat-lbl">Mejor Defensa · ${mejorDefensa.gc} goles recibidos</div>
+    </div>`;
+  }
+
+  html += '</div></div>';
+
+  document.getElementById('estadisticas-container').innerHTML = html;
+}
+
+// ---- Utils ----
+function showMsg(id, msg, tipo) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.innerHTML = `<div class="${tipo==='err'?'estado-err':'estado-info'}">${msg}</div>`;
+  setTimeout(() => { el.innerHTML = ''; }, 5000);
+}
+
+function showTab(tab) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('sec-'+tab).classList.add('active');
+  document.querySelectorAll('.tab-btn').forEach(b => {
+    if (b.getAttribute('onclick').includes(tab)) b.classList.add('active');
+  });
+}
+
+function guardarAuto() {
+  try { localStorage.setItem('liga_futbol_data', JSON.stringify(liga)); } catch(e){}
+}
+
+function guardarLiga() {
+  leerResultadosDeDOM();
+  guardarAuto();
+  renderTabla();
+  renderEstadisticas();
+  showMsg('msg-tabla','✓ Liga guardada correctamente. Los datos persisten en este navegador.','info');
+  showMsg('msg-calendario','✓ Liga guardada','info');
+}
+
+function resetearLiga() {
+  if (!confirm('¿Crear una nueva liga? Se borrarán todos los datos.')) return;
+  liga = { equipos:[], calendario:[], creada:false };
+  localStorage.removeItem('liga_futbol_data');
+  renderEquiposInputs();
+  document.getElementById('tabla-container').innerHTML = '<div class="empty-state"><div class="empty-icon">🏆</div><div class="empty-text">Crea el calendario para ver la tabla</div></div>';
+  document.getElementById('calendario-container').innerHTML = '<div class="empty-state"><div class="empty-icon">📅</div><div class="empty-text">Crea el calendario desde la sección Equipos</div></div>';
+  document.getElementById('jornadas-nav-wrap').innerHTML = '';
+  document.getElementById('estadisticas-container').innerHTML = '<div class="empty-state"><div class="empty-icon">📊</div><div class="empty-text">Las estadísticas aparecerán cuando haya partidos jugados</div></div>';
+}
+
+init();
+</script>
+</body>
+</html>
